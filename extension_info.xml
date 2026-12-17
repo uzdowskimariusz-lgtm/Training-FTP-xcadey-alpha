@@ -1,0 +1,7 @@
+<xcadey-extension id="fit-workout">
+    <permissions>
+        <permission id="REMINDERS"/>
+    </permissions>
+    <data-field id="target" label="Trening: cel" inputs="elapsedSeconds" preview="0" />
+    <data-field id="time" label="Trening: czas" inputs="elapsedSeconds" preview="0" />
+</xcadey-extension>
