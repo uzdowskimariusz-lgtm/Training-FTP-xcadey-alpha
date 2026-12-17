@@ -10,6 +10,8 @@ public final class RideExtension extends XcadeyExtension {
     private int last = -1;
     private XcadeySystem system;
     private volatile boolean paused;
+    private final java.util.concurrent.atomic.AtomicInteger jump =
+            new java.util.concurrent.atomic.AtomicInteger();
     private double pausedAt = -1, offset, previous;
 
     @Override protected String extensionId() { return "fit-workout"; }
@@ -44,6 +46,7 @@ public final class RideExtension extends XcadeyExtension {
         if (file.lastModified() != loaded) {
             loaded = file.lastModified();
             last = -1;
+            jump.set(0);
             paused = false;
             pausedAt = -1;
             offset = 0;
@@ -52,6 +55,7 @@ public final class RideExtension extends XcadeyExtension {
         if (steps == null) return id.equals("screen") ? message("Brak pliku", config) : text("Brak pliku");
         if (elapsed == null) return id.equals("screen") ? message("Start jazdy", config) : text("Start jazdy");
         long t = (long) (trainingSeconds(elapsed) * 1000), from = 0;
+        t = applyJump(t);
         for (int i = 0; i < steps.size(); i++) {
             FitWorkout.Step s = steps.get(i);
             if (s.open || t < from + s.ms) {
@@ -134,7 +138,7 @@ public final class RideExtension extends XcadeyExtension {
         for (int i = 0; i < steps.size(); i++) {
             FitWorkout.Step s = steps.get(i);
             float tall = s.high > 1000 ? (s.high - 1000) * (h - 4f) / max : h * .25f;
-            paint.setColor(i == current ? 0xFFEF6C00 : i < current ? 0xFFBDBDBD : 0xFF78909C);
+            paint.setColor(i == current ? 0xFF00A650 : i < current ? 0xFFBDBDBD : 0xFF1E88E5);
             canvas.drawRect(from * w / (float) total, h - tall,
                     Math.max((from + s.ms) * w / (float) total - 1, from * w / (float) total + 1), h, paint);
             from += s.ms;
@@ -145,9 +149,26 @@ public final class RideExtension extends XcadeyExtension {
         return b;
     }
 
+    /** Przesuwa trening na początek poprzedniego lub następnego interwału. */
+    private synchronized long applyJump(long t) {
+        int by = jump.getAndSet(0);
+        if (by == 0) return t;
+        int current = 0;
+        long start = 0;
+        while (current < steps.size() - 1 && !steps.get(current).open
+                && t >= start + steps.get(current).ms) start += steps.get(current++).ms;
+        int wanted = Math.max(0, Math.min(steps.size() - 1, current + by));
+        if (wanted == current && by > 0) return t; // ostatni krok
+        long target = 0;
+        for (int i = 0; i < wanted; i++) target += steps.get(i).ms;
+        offset += (t - target) / 1000.0;
+        return target;
+    }
+
     /** Czas treningu = czas jazdy minus pauzy treningu. */
     private synchronized double trainingSeconds(double elapsed) {
         if (elapsed < previous) { // nowa jazda
+            jump.set(0);
             paused = false;
             pausedAt = -1;
             offset = 0;
@@ -168,6 +189,8 @@ public final class RideExtension extends XcadeyExtension {
                     new int[] {180, 180, 180, 400}, r -> {});
             return;
         }
+        if ("next".equals(actionId)) { jump.incrementAndGet(); return; }
+        if ("previous".equals(actionId)) { jump.decrementAndGet(); return; }
         if (!"pause".equals(actionId)) return;
         paused = !paused;
         system.showRideAlert("pause", paused ? "Trening wstrzymany" : "Trening wznowiony",

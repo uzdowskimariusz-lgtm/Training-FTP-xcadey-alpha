@@ -9,4 +9,6 @@
         inputs="elapsedSeconds,power3sWatts" />
     <bonus-action id="pause" label="Pauza / wznów trening" />
     <bonus-action id="bell" label="Dzwonek" />
+    <bonus-action id="next" label="Następny interwał" />
+    <bonus-action id="previous" label="Poprzedni interwał" />
 </xcadey-extension>
