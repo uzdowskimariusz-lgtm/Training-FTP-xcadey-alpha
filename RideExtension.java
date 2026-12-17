@@ -36,6 +36,7 @@ public final class RideExtension extends XcadeyExtension {
     @Override
     protected FieldValue evaluateField(String id, RideMetrics metrics, FieldViewConfig config) {
         Double elapsed = metrics.get(RideMetrics.Metric.ELAPSED_SECONDS);
+        if (id.equals("screen") && config.isPreview()) return message("Ekran treningu", config);
         if (config.isPreview()) return text(id.equals("target") ? "336-356W" : "4:12");
         File file = workoutFile(this);
         if (file.lastModified() != loaded) {
@@ -43,8 +44,8 @@ public final class RideExtension extends XcadeyExtension {
             last = -1;
             try { steps = FitWorkout.read(file); } catch (Exception e) { steps = null; }
         }
-        if (steps == null) return text("Brak pliku");
-        if (elapsed == null) return text("Start jazdy");
+        if (steps == null) return id.equals("screen") ? message("Brak pliku", config) : text("Brak pliku");
+        if (elapsed == null) return id.equals("screen") ? message("Start jazdy", config) : text("Start jazdy");
         long t = (long) (elapsed * 1000), from = 0;
         for (int i = 0; i < steps.size(); i++) {
             FitWorkout.Step s = steps.get(i);
@@ -56,12 +57,87 @@ public final class RideExtension extends XcadeyExtension {
                 }
                 if (id.equals("target")) return text(s.target());
                 long left = s.open ? (t - from) / 1000 : (from + s.ms - t + 999) / 1000;
+                if (id.equals("screen")) return screen(i, t, left, metrics, config);
                 return text((i + 1) + "/" + steps.size() + " "
                         + String.format("%d:%02d", left / 60, left % 60));
             }
             from += s.ms;
         }
-        return text("Koniec");
+        return id.equals("screen") ? message("Koniec", config) : text("Koniec");
+    }
+
+    private android.widget.RemoteViews views(FieldViewConfig c) {
+        android.widget.RemoteViews v = new android.widget.RemoteViews(getPackageName(), R.layout.screen);
+        int h = c.heightPx(), w = c.widthPx();
+        size(v, R.id.power, Math.min(h * .19f, w * .34f));
+        size(v, R.id.goal, Math.min(h * .065f, w * .09f));
+        size(v, R.id.left, Math.min(h * .12f, w * .17f));
+        size(v, R.id.next1, Math.min(h * .055f, w * .08f));
+        size(v, R.id.next2, Math.min(h * .055f, w * .08f));
+        return v;
+    }
+
+    private static void size(android.widget.RemoteViews v, int id, float px) {
+        v.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_PX, px);
+    }
+
+    private FieldValue message(String s, FieldViewConfig c) {
+        android.widget.RemoteViews v = views(c);
+        v.setTextViewText(R.id.goal, s);
+        return FieldValue.graphic(v);
+    }
+
+    private FieldValue screen(int i, long t, long left, RideMetrics metrics, FieldViewConfig c) {
+        FitWorkout.Step s = steps.get(i);
+        android.widget.RemoteViews v = views(c);
+        Double p = metrics.get(RideMetrics.Metric.POWER_3S_WATTS);
+        v.setTextViewText(R.id.power, p == null ? "--" : String.valueOf(Math.round(p)));
+        if (p != null && s.low > 1000) {
+            int color = p < s.low - 1000 ? 0xFF1565C0 : p > s.high - 1000 ? 0xFFC62828 : 0xFF00873C;
+            v.setTextColor(R.id.power, color);
+        }
+        v.setTextViewText(R.id.goal, "Cel " + s.target() + "  \u00b7  " + (i + 1) + "/" + steps.size());
+        v.setTextViewText(R.id.left, clock(left));
+        v.setImageViewBitmap(R.id.chart, chart(i, t));
+        v.setTextViewText(R.id.next1, next(i + 1));
+        v.setTextViewText(R.id.next2, next(i + 2));
+        return FieldValue.graphic(v);
+    }
+
+    private static String clock(long s) { return String.format("%d:%02d", s / 60, s % 60); }
+
+    private String next(int i) {
+        if (i >= steps.size()) return "";
+        FitWorkout.Step s = steps.get(i);
+        return (s.open ? "otwarty" : clock(s.ms / 1000)) + "   " + s.target();
+    }
+
+    /** Mały bitmap RGB_565, żeby zmieścić się w limicie 64 KiB. */
+    private android.graphics.Bitmap chart(int current, long t) {
+        int w = 240, h = 90;
+        android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.RGB_565);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(b);
+        canvas.drawColor(0xFFFFFFFF);
+        android.graphics.Paint paint = new android.graphics.Paint();
+        long total = 0, max = 1;
+        for (FitWorkout.Step s : steps) {
+            total += s.ms;
+            max = Math.max(max, s.high - 1000);
+        }
+        if (total == 0) return b;
+        long from = 0;
+        for (int i = 0; i < steps.size(); i++) {
+            FitWorkout.Step s = steps.get(i);
+            float tall = s.high > 1000 ? (s.high - 1000) * (h - 4f) / max : h * .25f;
+            paint.setColor(i == current ? 0xFFEF6C00 : i < current ? 0xFFBDBDBD : 0xFF78909C);
+            canvas.drawRect(from * w / (float) total, h - tall,
+                    Math.max((from + s.ms) * w / (float) total - 1, from * w / (float) total + 1), h, paint);
+            from += s.ms;
+        }
+        paint.setColor(0xFF000000);
+        float x = Math.min(t * w / (float) total, w - 2);
+        canvas.drawRect(x, 0, x + 2, h, paint);
+        return b;
     }
 
     private void announce(FitWorkout.Step s) {

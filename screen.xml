@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="#FFFFFF">
+    <TextView android:id="@+id/power" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="22" android:gravity="center" android:singleLine="true" android:textColor="#222222" android:includeFontPadding="false" android:textStyle="bold"/>
+    <TextView android:id="@+id/goal" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" android:gravity="center" android:singleLine="true" android:textColor="#222222" android:includeFontPadding="false"/>
+    <TextView android:id="@+id/left" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="16" android:gravity="center" android:singleLine="true" android:textColor="#222222" android:includeFontPadding="false" android:textStyle="bold"/>
+    <ImageView android:id="@+id/chart" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="28" android:scaleType="fitXY"/>
+    <TextView android:id="@+id/next1" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8" android:gravity="center" android:singleLine="true" android:textColor="#222222" android:includeFontPadding="false"/>
+    <TextView android:id="@+id/next2" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="8" android:gravity="center" android:singleLine="true" android:textColor="#222222" android:includeFontPadding="false"/>
+</LinearLayout>
