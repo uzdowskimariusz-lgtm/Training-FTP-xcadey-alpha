@@ -8,10 +8,12 @@ On the device, the app is listed as **XCADEY Ride Extension** (package `com.xcad
 
 - Loads a FIT workout with timed steps, open steps and repeats
 - **Trening: ekran** (workout screen) field: 3 s power coloured by target (blue below, green on target, red above), target, step number, time left, workout chart and the next two steps
+- Chart colours: current step green, remaining steps blue, completed steps grey; a black line marks your position
 - **Trening: cel** (target) and **Trening: czas** (step and time) small fields
 - Beep and on-screen reminder when the step changes
 - **Pauza / wznów trening** shortcut: pauses or resumes the workout while the ride keeps recording
 - **Dzwonek** (bell) shortcut
+- **Następny interwał** / **Poprzedni interwał** shortcuts: jump to the start of the next or previous step
 
 The user interface is in Polish.
 
@@ -56,6 +58,8 @@ The newer of the two files (selected in the app or copied over USB) is used.
 1. Add **Trening: ekran** to the largest slot on a data page.
 2. Add the shortcuts under **Extension shortcuts**.
 3. Start the ride. The workout starts with it.
+
+During the ride, open the shortcuts menu to pause or resume the workout, move to the next or previous step, or ring the bell.
 
 ## Limitations
 
