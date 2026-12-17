@@ -1,9 +1,12 @@
 <xcadey-extension id="fit-workout">
     <permissions>
         <permission id="REMINDERS"/>
+        <permission id="BONUS_ACTIONS"/>
     </permissions>
     <data-field id="target" label="Trening: cel" inputs="elapsedSeconds" preview="0" />
     <data-field id="time" label="Trening: czas" inputs="elapsedSeconds" preview="0" />
     <data-field id="screen" label="Trening: ekran" graphical="true" showHeader="false"
         inputs="elapsedSeconds,power3sWatts" />
+    <bonus-action id="pause" label="Pauza / wznów trening" />
+    <bonus-action id="bell" label="Dzwonek" />
 </xcadey-extension>

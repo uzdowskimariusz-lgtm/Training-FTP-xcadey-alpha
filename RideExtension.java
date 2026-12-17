@@ -9,6 +9,8 @@ public final class RideExtension extends XcadeyExtension {
     private long loaded;
     private int last = -1;
     private XcadeySystem system;
+    private volatile boolean paused;
+    private double pausedAt = -1, offset, previous;
 
     @Override protected String extensionId() { return "fit-workout"; }
 
@@ -42,11 +44,14 @@ public final class RideExtension extends XcadeyExtension {
         if (file.lastModified() != loaded) {
             loaded = file.lastModified();
             last = -1;
+            paused = false;
+            pausedAt = -1;
+            offset = 0;
             try { steps = FitWorkout.read(file); } catch (Exception e) { steps = null; }
         }
         if (steps == null) return id.equals("screen") ? message("Brak pliku", config) : text("Brak pliku");
         if (elapsed == null) return id.equals("screen") ? message("Start jazdy", config) : text("Start jazdy");
-        long t = (long) (elapsed * 1000), from = 0;
+        long t = (long) (trainingSeconds(elapsed) * 1000), from = 0;
         for (int i = 0; i < steps.size(); i++) {
             FitWorkout.Step s = steps.get(i);
             if (s.open || t < from + s.ms) {
@@ -55,7 +60,7 @@ public final class RideExtension extends XcadeyExtension {
                             .post(() -> announce(s));
                     last = i;
                 }
-                if (id.equals("target")) return text(s.target());
+                if (id.equals("target")) return text(paused ? "PAUZA" : s.target());
                 long left = s.open ? (t - from) / 1000 : (from + s.ms - t + 999) / 1000;
                 if (id.equals("screen")) return screen(i, t, left, metrics, config);
                 return text((i + 1) + "/" + steps.size() + " "
@@ -96,7 +101,7 @@ public final class RideExtension extends XcadeyExtension {
             int color = p < s.low - 1000 ? 0xFF1565C0 : p > s.high - 1000 ? 0xFFC62828 : 0xFF00873C;
             v.setTextColor(R.id.power, color);
         }
-        v.setTextViewText(R.id.goal, "Cel " + s.target() + "  \u00b7  " + (i + 1) + "/" + steps.size());
+        v.setTextViewText(R.id.goal, (paused ? "PAUZA" : "Cel " + s.target()) + "  \u00b7  " + (i + 1) + "/" + steps.size());
         v.setTextViewText(R.id.left, clock(left));
         v.setImageViewBitmap(R.id.chart, chart(i, t));
         v.setTextViewText(R.id.next1, next(i + 1));
@@ -138,6 +143,35 @@ public final class RideExtension extends XcadeyExtension {
         float x = Math.min(t * w / (float) total, w - 2);
         canvas.drawRect(x, 0, x + 2, h, paint);
         return b;
+    }
+
+    /** Czas treningu = czas jazdy minus pauzy treningu. */
+    private synchronized double trainingSeconds(double elapsed) {
+        if (elapsed < previous) { // nowa jazda
+            paused = false;
+            pausedAt = -1;
+            offset = 0;
+            last = -1;
+        }
+        previous = elapsed;
+        if (paused && pausedAt < 0) pausedAt = elapsed;
+        if (!paused && pausedAt >= 0) {
+            offset += elapsed - pausedAt;
+            pausedAt = -1;
+        }
+        return (pausedAt >= 0 ? pausedAt : elapsed) - offset;
+    }
+
+    @Override protected void onBonusAction(String actionId) {
+        if ("bell".equals(actionId)) {
+            system.playBeepPattern(new int[] {2600, 2100, 2600, 2100},
+                    new int[] {180, 180, 180, 400}, r -> {});
+            return;
+        }
+        if (!"pause".equals(actionId)) return;
+        paused = !paused;
+        system.showRideAlert("pause", paused ? "Trening wstrzymany" : "Trening wznowiony",
+                "Jazda nagrywa się dalej", 3000, r -> {});
     }
 
     private void announce(FitWorkout.Step s) {

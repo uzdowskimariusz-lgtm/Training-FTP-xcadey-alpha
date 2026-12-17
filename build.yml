@@ -1,0 +1,23 @@
+name: APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          git clone --depth 1 https://github.com/XCADEY-Studio/xcadey-sdk sdk-src
+          P=sdk-src/template/src/main
+          cp FitWorkout.java RideExtension.java ExtensionActivity.java $P/java/com/xcadey/template/
+          cp extension_info.xml $P/res/xml/
+          mkdir -p $P/res/layout && cp screen.xml $P/res/layout/
+          cd sdk-src
+          chmod +x gradlew
+          ./gradlew :sdk:publishReleasePublicationToDeveloperBundleRepository
+          ./gradlew -p template assembleDebug -PxcadeySdkRepository="$PWD/sdk/build/developer-maven"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trening-apk
+          path: sdk-src/template/build/outputs/apk/debug/*.apk
