@@ -258,54 +258,6 @@ public final class RideExtension extends XcadeyExtension {
         return b;
     }
 
-    /** Przesuwa trening na początek poprzedniego lub następnego interwału. */
-    private synchronized long applyJump(long t) {
-        int by = jump.getAndSet(0);
-        if (by == 0) return t;
-        int current = 0;
-        long start = 0;
-        while (current < steps.size() - 1 && !steps.get(current).open
-                && t >= start + steps.get(current).ms) start += steps.get(current++).ms;
-        int wanted = Math.max(0, Math.min(steps.size() - 1, current + by));
-        if (wanted == current && by > 0) return t; // ostatni krok
-        long target = 0;
-        for (int i = 0; i < wanted; i++) target += steps.get(i).ms;
-        offset += (t - target) / 1000.0;
-        return target;
-    }
-
-    /** Czas treningu = czas jazdy minus pauzy treningu. */
-    private synchronized double trainingSeconds(double elapsed) {
-        if (elapsed < previous) { // nowa jazda
-            jump.set(0);
-            paused = false;
-            pausedAt = -1;
-            offset = 0;
-            last = -1;
-        }
-        previous = elapsed;
-        if (paused && pausedAt < 0) pausedAt = elapsed;
-        if (!paused && pausedAt >= 0) {
-            offset += elapsed - pausedAt;
-            pausedAt = -1;
-        }
-        return (pausedAt >= 0 ? pausedAt : elapsed) - offset;
-    }
-
-    @Override protected void onBonusAction(String actionId) {
-        if ("bell".equals(actionId)) {
-            system.playBeepPattern(new int[] {2600, 2100, 2600, 2100},
-                    new int[] {180, 180, 180, 400}, r -> {});
-            return;
-        }
-        if ("next".equals(actionId)) { jump.incrementAndGet(); return; }
-        if ("previous".equals(actionId)) { jump.decrementAndGet(); return; }
-        if (!"pause".equals(actionId)) return;
-        paused = !paused;
-        system.showRideAlert("pause", paused ? "Trening wstrzymany" : "Trening wznowiony",
-                "Jazda nagrywa się dalej", 3000, r -> {});
-    }
-
     private static FieldValue text(String s) {
         return FieldValue.number(null,
                 new NumericFieldConfig(GraphicFieldConfig.Format.NONE, s, null));
