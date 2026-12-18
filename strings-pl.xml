@@ -1,0 +1,14 @@
+<resources>
+    <string name="f_target">Trening: cel</string>
+    <string name="f_time">Trening: czas</string>
+    <string name="f_screen">Trening: ekran</string>
+    <string name="f_cadhr">Trening: kadencja i tętno</string>
+    <string name="f_remaining">Trening: do końca</string>
+    <string name="f_reserve">Rezerwa mocy</string>
+    <string name="a_pause">Pauza / wznów trening</string>
+    <string name="a_bell">Dzwonek</string>
+    <string name="a_next">Następny interwał</string>
+    <string name="a_previous">Poprzedni interwał</string>
+    <string name="a_harder">Intensywność +5%</string>
+    <string name="a_easier">Intensywność -5%</string>
+</resources>

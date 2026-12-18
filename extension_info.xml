@@ -2,13 +2,19 @@
     <permissions>
         <permission id="REMINDERS"/>
         <permission id="BONUS_ACTIONS"/>
+        <permission id="LIVE_RIDE"/>
+        <permission id="RIDE_CONTROL"/>
     </permissions>
-    <data-field id="target" label="Trening: cel" inputs="elapsedSeconds" preview="0" />
-    <data-field id="time" label="Trening: czas" inputs="elapsedSeconds" preview="0" />
-    <data-field id="screen" label="Trening: ekran" graphical="true" showHeader="false"
-        inputs="elapsedSeconds,power3sWatts" />
-    <bonus-action id="pause" label="Pauza / wznów trening" />
-    <bonus-action id="bell" label="Dzwonek" />
-    <bonus-action id="next" label="Następny interwał" />
-    <bonus-action id="previous" label="Poprzedni interwał" />
+    <data-field id="target" label="@string/f_target" inputs="elapsedSeconds" preview="0" />
+    <data-field id="time" label="@string/f_time" inputs="elapsedSeconds" preview="0" />
+    <data-field id="screen" label="@string/f_screen" inputs="elapsedSeconds,power3sWatts" graphical="true" showHeader="false" />
+    <data-field id="cadhr" label="@string/f_cadhr" inputs="cadenceRpm,heartRateBpm" preview="0" />
+    <data-field id="remaining" label="@string/f_remaining" inputs="elapsedSeconds" preview="0" />
+    <data-field id="reserve" label="@string/f_reserve" inputs="elapsedSeconds" preview="0" />
+    <bonus-action id="pause" label="@string/a_pause" />
+    <bonus-action id="bell" label="@string/a_bell" />
+    <bonus-action id="next" label="@string/a_next" />
+    <bonus-action id="previous" label="@string/a_previous" />
+    <bonus-action id="harder" label="@string/a_harder" />
+    <bonus-action id="easier" label="@string/a_easier" />
 </xcadey-extension>

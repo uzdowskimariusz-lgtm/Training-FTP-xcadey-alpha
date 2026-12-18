@@ -1,0 +1,14 @@
+<resources>
+    <string name="f_target">Workout: target</string>
+    <string name="f_time">Workout: step time</string>
+    <string name="f_screen">Workout: screen</string>
+    <string name="f_cadhr">Workout: cadence and HR</string>
+    <string name="f_remaining">Workout: time remaining</string>
+    <string name="f_reserve">Power reserve</string>
+    <string name="a_pause">Pause / resume workout</string>
+    <string name="a_bell">Bell</string>
+    <string name="a_next">Next interval</string>
+    <string name="a_previous">Previous interval</string>
+    <string name="a_harder">Intensity +5%</string>
+    <string name="a_easier">Intensity -5%</string>
+</resources>
