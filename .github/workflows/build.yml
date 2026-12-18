@@ -13,6 +13,9 @@ jobs:
           cp FitWorkout.java RideExtension.java ExtensionActivity.java $P/java/com/xcadey/template/
           cp extension_info.xml $P/res/xml/
           mkdir -p $P/res/layout && cp screen.xml $P/res/layout/
+          mkdir -p $P/res/values-pl
+          cp strings-en.xml $P/res/values/workout.xml
+          cp strings-pl.xml $P/res/values-pl/workout.xml
           cd sdk-src
           chmod +x gradlew
           ./gradlew :sdk:publishReleasePublicationToDeveloperBundleRepository
